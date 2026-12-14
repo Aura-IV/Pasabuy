@@ -38,6 +38,8 @@ The smoke route and unit utility are database-independent. Playwright uses a pri
 
 The final dependency audit identified newly reported Vitest advisories. Updating Vitest and its matching mocker to 4.1.12 cleared the PB-12 findings. The remaining four moderate audit entries were also present in the PB-04 baseline.
 
+The first combined Actions run stopped at `npm ci` because npm 10 expected additional esbuild lockfile entries. Regenerating the lockfile with npm 10.9.9 added those entries without changing existing package versions. A clean npm 10.9.9 install with Linux x64 package selection and install scripts disabled passed locally. The full Linux runtime check is tracked on the PR.
+
 ## Remaining work
 
 - Review the combined [PR #15](https://github.com/Aura-IV/Pasabuy/pull/15) and its GitHub Actions results against `staging`.

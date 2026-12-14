@@ -2,6 +2,8 @@
 
 Use Node.js 22.12 or later on the Node 22 release line to match CI. The repository lockfile supplies the test runners. Install dependencies and the Playwright Chromium build before running the suites.
 
+When updating the lockfile, use npm 10 to match the GitHub Actions runner's dependency resolution.
+
 ```sh
 npm ci
 npx playwright install chromium
