@@ -2,6 +2,12 @@
 
 **Authorization foundation complete. Authoritative session and database integration are pending.**
 
+## Staging reconciliation
+
+PB-06 merged into staging at `425832b`. The reconciled branch preserves the Better Auth implementation and migrations, the PB-08 authorization foundation, and PB-11 private storage. A single Vitest configuration discovers both `src` and `tests/unit` suites. CI applies the existing migrations to a disposable PostgreSQL service before running the PB-06 registration, login, and logout integration tests alongside the other suites.
+
+PB-06 session tests verify the authentication provider against an isolated database. The PB-08 profile, role, and resource authorization adapters, live Proxy and protected routes, and PB-11 metadata and R2 integration remain follow-up work.
+
 ## Repository audit and baseline
 
 - [Issue #8](https://github.com/Aura-IV/Pasabuy/issues/8) is open. Local and remote `r1xcz` were aligned at `2d15107`. After fetching, `origin/staging` was at `5a236ce`, the PB-04/PB-12 merge, and is an ancestor of `r1xcz`. No branch integration was needed.

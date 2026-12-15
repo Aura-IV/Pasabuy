@@ -8,6 +8,27 @@
       "when": 1797235448611,
       "tag": "0000_little_shotgun",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797260175798,
+      "tag": "0001_shiny_orphan",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797260427234,
+      "tag": "0002_majestic_beast",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797269699547,
+      "tag": "0003_many_young_avengers",
+      "breakpoints": true
     }
   ]
 }
