@@ -43,6 +43,8 @@ jobs:
 
       - name: Unit tests
         run: npm test
+        env:
+          TEST_DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
 
       - name: Build
         run: npm run build
@@ -53,6 +55,9 @@ jobs:
       - name: Browser smoke test
         id: browser-tests
         run: npm run test:e2e
+        env:
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          BETTER_AUTH_URL: http://127.0.0.1:3100
 
       - name: Upload Playwright failure diagnostics
         if: ${{ failure() && steps.browser-tests.outcome == 'failure' }}
