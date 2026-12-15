@@ -1,4 +1,3 @@
-
 import { expect, test } from "@playwright/test";
 
 test("the public homepage renders its main content and navigation", async ({ page }) => {
@@ -12,9 +11,7 @@ test("the public homepage renders its main content and navigation", async ({ pag
   const main = page.getByRole("main");
 
   await expect(main.getByRole("heading", { level: 1, name: "Pasabuy" })).toBeVisible();
-  await expect(
-    main.getByRole("heading", { level: 2, name: "Welcome to Pasabuy!" }),
-  ).toBeVisible();
+  await expect(main.getByRole("heading", { level: 2, name: "Welcome to Pasabuy!" })).toBeVisible();
 
   await expect(main.getByText("Log in or create an account to get started.")).toBeVisible();
   await expect(main.getByRole("link", { name: "Log in" })).toHaveAttribute("href", "/login");
