@@ -13,6 +13,15 @@ export function createAuth(database: typeof db) {
       usePlural: true,
     }),
 
+    logger: {
+      level: "warn",
+      // Provider errors can contain SQL parameters or OAuth credentials.
+      log(level) {
+        if (level === "error") console.error("[auth] Better Auth operation failed.");
+        if (level === "warn") console.warn("[auth] Better Auth reported a warning.");
+      },
+    },
+
     emailAndPassword: {
       enabled: true,
     },
