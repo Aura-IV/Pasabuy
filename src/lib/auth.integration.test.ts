@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 
 import { createAuth } from "@/lib/auth-config";
 import { testDb, testPool } from "@/db/test";
-import { users } from "@/db/schema";
+import { userProfiles, users } from "@/db/schema";
 
 const auth = createAuth(testDb);
 
@@ -101,6 +101,14 @@ describe("Authentication Integration Tests", () => {
   });
 
   afterAll(async () => {
+    await testDb
+      .delete(userProfiles)
+      .where(
+        eq(
+          userProfiles.userId,
+          testDb.select({ id: users.id }).from(users).where(eq(users.email, email)),
+        ),
+      );
     await testDb.delete(users).where(eq(users.email, email));
     await testPool.end();
   });

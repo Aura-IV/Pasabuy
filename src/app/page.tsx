@@ -24,7 +24,10 @@ export default async function Home() {
               You are logged in as {session.user.email}.
             </p>
 
-            <div className="flex justify-center">
+            <div className="flex items-center justify-center gap-4">
+              <Link href="/profile" className="text-sm underline">
+                Manage profile and addresses
+              </Link>
               <LogoutButton />
             </div>
           </div>

@@ -102,3 +102,5 @@ export const accountsRelations = relations(accounts, ({ one }) => ({
 // Type definitions
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
+
+export { deliveryAddresses, userProfiles } from "./profile-schema";

@@ -29,6 +29,13 @@
       "when": 1797269699547,
       "tag": "0003_many_young_avengers",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797445672919,
+      "tag": "0004_pb10_profiles_addresses",
+      "breakpoints": true
     }
   ]
 }

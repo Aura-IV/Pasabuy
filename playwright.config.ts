@@ -7,6 +7,22 @@ if (baseURL.href !== `http://127.0.0.1:${baseURL.port}/` || !baseURL.port || bas
   throw new Error("PLAYWRIGHT_BASE_URL must be an HTTP loopback origin with a usable port.");
 }
 
+const testDatabase = process.env.PB10_E2E_DATABASE_URL;
+if (testDatabase) {
+  const url = new URL(testDatabase);
+  if (
+    url.protocol !== "postgresql:" ||
+    url.hostname !== "127.0.0.1" ||
+    url.pathname !== "/pasabuy_test" ||
+    url.search ||
+    url.hash
+  ) {
+    throw new Error(
+      "PB10_E2E_DATABASE_URL must use the disposable loopback pasabuy_test database.",
+    );
+  }
+}
+
 export default defineConfig({
   testDir: "./tests/e2e",
   testMatch: "**/*.spec.ts",
@@ -30,7 +46,8 @@ export default defineConfig({
     stdout: "pipe",
     stderr: "pipe",
     env: {
-      DATABASE_URL: "",
+      DATABASE_URL: testDatabase ?? "",
+      ...(testDatabase ? { BETTER_AUTH_URL: baseURL.origin } : {}),
       DATABASE_URL_UNPOOLED: "",
     },
   },

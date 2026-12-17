@@ -72,35 +72,30 @@ Pasabuy is a pasabuy ecommerce platform: a customer asks a buyer to buy an item 
 - `DATABASE_URL` is the pooled string. Use it in the app.
 - `DATABASE_URL_UNPOOLED` is the direct string. Use it for migrations.
 - `pg` warns about `sslmode=require`. For `node-postgres`, Neon suggests adding `uselibpqcompat=true&sslmode=require`.
-- Get the values with `neon env pull --profile pasabuy`.
+- Obtain credentials through the approved team workflow and verify the target before any database operation.
 
 ### Drizzle workflow
 
 1. Edit `src/db/schema.ts`. That file is the source of truth.
 2. Run `npm run db:generate`. Read the new SQL file in `drizzle/`.
-3. Run `npm run db:migrate` to apply it to the linked branch.
-4. Never edit files in `drizzle/` by hand. They are the migration history.
+3. Validate forward migrations on disposable PostgreSQL. Obtain explicit approval before applying migrations to shared Neon.
+4. Preserve committed SQL migrations, snapshots, and journal entries, including migration 0000. Coordinate shared schema changes and migration ordering with PB-03.
 
 Files: `drizzle.config.ts` (reads `.env.local`), `src/db/schema.ts` (tables), `src/db/index.ts` (pooled client, `db` and `schema` exports).
 
-The `users` table in `src/db/schema.ts` is a **placeholder**. Replace it with the real schema (users, buyers, products, orders, payments) and delete the first migration before you apply it, or keep it if it fits.
+PB-06 uses the UUID-based `users` table with Better Auth. Application profiles and delivery addresses require additive migrations that reference the existing user identity.
 
 ## Neon CLI and agent tooling
 
-- The global `neon` CLI is installed (v9.10.0). It is signed in under the `pasabuy` profile, which holds the account for this project. Pass `--profile pasabuy` to every `neon` command. The `DEFAULT` profile holds a different account, so do not use it here.
-- `neon skills` needs Node 22.20.0 or newer. This machine runs 22.14.0, so the skills are installed by hand from `https://neon.com/.well-known/agent-skills/<skill>/SKILL.md`.
+- Verify the installed Neon CLI and selected account and branch before authorized use. Keep local tooling aligned with the repository CI runtime.
 - Skills live in `.claude/skills/` (`neon`, `neon-postgres`). claude-code and opencode both read that folder. Other Neon skills are not installed yet.
 - `.mcp.json` holds the Neon MCP server URL with OAuth. No key is in a file.
 - Prettier ignores `.claude`, `.mcp.json` and `drizzle`. Do not reformat them.
 
+## Git workflow
+
+Use the permanent personal branch `r1xcz`. Target pull requests at `staging`. Reserve `main` for production. Name each commit `[PB-XX] Task description` and keep each commit scoped to its task. A pull request may contain multiple task commits. Obtain independent review before merging.
+
 ## CI
 
-`.github/workflows/ci.yml` runs on push and pull request to `main`: install, lint, format check, typecheck, build.
-
-The working branch is `rydev`, so CI does not run on pushes to it. Fix the branch list in the workflow, or move the work to `main`.
-
-## Open items
-
-- No `dev` branch exists yet. Free allows 3 root branches per project.
-- The `users` table and its migration are a placeholder. The database still has 0 tables.
-- No ORM features are used yet: no queries in the app, no auth, no seed data.
+`.github/workflows/ci.yml` runs on pushes to `main` and pull requests targeting `main` or `staging`. It uses Node 22 and runs install, lint, formatting, typecheck, the Vitest suite with disposable PostgreSQL 18, production build, and a Chromium smoke test. Preserve npm 10 lockfile compatibility.
