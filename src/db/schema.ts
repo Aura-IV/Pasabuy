@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { pgTable, text, timestamp, boolean, index, uuid } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, index, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 // Users table
 export const users = pgTable("users", {
@@ -59,7 +59,10 @@ export const accounts = pgTable(
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  (table) => [index("accounts_userId_idx").on(table.userId)],
+  (table) => [
+    index("accounts_userId_idx").on(table.userId),
+    uniqueIndex("accounts_providerId_accountId_uidx").on(table.providerId, table.accountId),
+  ],
 );
 
 // Verifications table

@@ -36,6 +36,13 @@
       "when": 1797445672919,
       "tag": "0004_pb10_profiles_addresses",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797524177121,
+      "tag": "0005_abandoned_marvel_zombies",
+      "breakpoints": true
     }
   ]
 }
