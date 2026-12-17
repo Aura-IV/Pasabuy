@@ -1,6 +1,14 @@
 # PB-11 storage provider decision
 
-Select **Cloudflare R2 Standard** for the adapter. Activation awaits team approval of Cloudflare's subscription and billing terms. The provider supports private buckets, bucket-scoped credentials, conditional writes and short-lived S3 GET signatures. Direct downloads keep file bytes out of Vercel Functions. Standard qualifies for free monthly allowances and has no retrieval charge.
+## Current decision
+
+Use **Neon Object Storage** for new PB-11 integration. Keep Cloudflare R2 available until the source inventory and cutover are approved. The Neon bucket is private, branch-scoped, and accessed using path-style S3 requests. The existing AWS SDK remains the application client so conditional writes, safe download headers, write markers, and sanitized errors stay explicit. The Files SDK verified live storage independently and is not an application dependency. [Live verification and rollback plan](NEON-MIGRATION.md) · [Neon S3 compatibility](https://neon.com/docs/storage/s3-compatibility)
+
+The organization is on Neon Free. Official limits include 5 GB of Object Storage per project and 5 GB monthly public network transfer per project shared with Postgres and Functions. Monitor the shared egress allowance before evidence uploads are enabled. [Neon plan limits](https://neon.com/docs/introduction/plans)
+
+## Historical provider evaluation
+
+The original decision selected **Cloudflare R2 Standard** for the adapter. Activation awaits team approval of Cloudflare's subscription and billing terms. The provider supports private buckets, bucket-scoped credentials, conditional writes and short-lived S3 GET signatures. Direct downloads keep file bytes out of Vercel Functions. Standard qualifies for free monthly allowances and has no retrieval charge.
 
 ## Comparison
 

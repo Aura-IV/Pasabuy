@@ -1,6 +1,6 @@
 # PB-11 verification
 
-**Local security audit complete. Remote CI, live storage, and authorization integration remain pending.**
+**Historical R2 foundation verification.** See [Neon migration evidence](NEON-MIGRATION.md) for the live storage results and the remaining application integration gates.
 
 ## Recent work and baseline
 
