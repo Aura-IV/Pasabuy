@@ -31,6 +31,13 @@ export async function respond(work: () => Promise<unknown>, status = 200) {
     const { status, message, fields } = result.value.inputError;
     return Response.json({ message, fields }, { status, headers });
   }
+  if (result.value.value instanceof Response) {
+    const response = result.value.value;
+    return new Response(response.body, {
+      status: response.status,
+      headers: privateResponseHeaders(response.headers),
+    });
+  }
   return status === 204
     ? new Response(null, { status, headers })
     : Response.json(result.value.value, { status, headers });

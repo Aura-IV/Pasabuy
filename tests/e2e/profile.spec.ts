@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { expect, test } from "@playwright/test";
+import { readVerificationLink } from "./verification-inbox";
 
 test("a customer can edit their profile and manage default delivery addresses", async ({
   page,
@@ -12,16 +13,28 @@ test("a customer can edit their profile and manage default delivery addresses", 
   await expect(page).toHaveURL(/\/login$/);
 
   const password = randomUUID();
+  const email = randomUUID() + "@example.com";
   const created = await page.request.post("/api/register", {
     headers: { Origin: baseURL! },
     data: {
       name: "Browser Fixture",
-      email: randomUUID() + "@example.com",
+      email,
       password,
       confirmPassword: password,
     },
   });
   expect(created.ok()).toBe(true);
+  const link = await readVerificationLink(email);
+  const verified = await page.request.post("/api/email/verify", {
+    headers: { Origin: baseURL! },
+    data: { token: new URLSearchParams(link.hash.slice(1)).get("token") },
+  });
+  expect(verified.status()).toBe(200);
+  const signedIn = await page.request.post("/api/login", {
+    headers: { Origin: baseURL! },
+    data: { email, password },
+  });
+  expect(signedIn.status()).toBe(200);
 
   await page.setViewportSize({ width: 390, height: 844 });
   const profilePage = await page.goto("/profile");

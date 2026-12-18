@@ -50,7 +50,7 @@ export default function RegisterPage() {
         return;
       }
 
-      router.push("/");
+      router.push("/verify-email?sent=1");
       router.refresh();
     } catch {
       setError("Unable to connect. Please try again.");

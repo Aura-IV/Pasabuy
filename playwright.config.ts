@@ -1,3 +1,7 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
 import { defineConfig, devices } from "@playwright/test";
 
 const ci = Boolean(process.env.CI);
@@ -23,6 +27,10 @@ if (testDatabase) {
   }
 }
 
+const testMailDirectory = testDatabase
+  ? (process.env.PB06_TEST_MAIL_DIRECTORY ??= mkdtempSync(join(tmpdir(), "pasabuy-mail-")))
+  : "";
+
 export default defineConfig({
   testDir: "./tests/e2e",
   testMatch: "**/*.spec.ts",
@@ -46,6 +54,7 @@ export default defineConfig({
     stdout: "pipe",
     stderr: "pipe",
     env: {
+      PB06_TEST_MAIL_DIRECTORY: testMailDirectory,
       DATABASE_URL: testDatabase ?? "",
       ...(testDatabase ? { BETTER_AUTH_URL: baseURL.origin } : {}),
       DATABASE_URL_UNPOOLED: "",

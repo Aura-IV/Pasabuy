@@ -1,41 +1,24 @@
-import { NextResponse } from "next/server";
-import { isAPIError } from "better-auth/api";
-
-import { auth } from "@/lib/auth";
+import { requireVerificationInbox } from "@/lib/email/transport";
+import { requireAuthDeployment } from "@/lib/auth-deployment";
+import { mailAuth } from "@/lib/auth-http";
+import { allowAuthRequest } from "@/lib/auth-throttle";
+import { json, parse, requireOrigin, respond } from "@/lib/profiles/http";
 import { registerSchema } from "@/lib/validations/auth";
 
-export async function POST(request: Request) {
-  try {
-    const body: unknown = await request.json();
-    const result = registerSchema.safeParse(body);
+const accepted = { message: "If verification is needed, check your inbox or request a new link." };
 
-    if (!result.success) {
-      return NextResponse.json(
-        {
-          message: "Please check your registration details.",
-          errors: result.error.flatten().fieldErrors,
-        },
-        { status: 400 },
-      );
-    }
+export function POST(request: Request) {
+  return respond(async () => {
+    requireAuthDeployment();
+    requireOrigin(request);
+    const { name, email, password } = parse(registerSchema, await json(request));
+    await requireVerificationInbox(email);
+    if (!(await allowAuthRequest("register", email))) return accepted;
 
-    const { name, email, password } = result.data;
-
-    const { headers, response } = await auth.api.signUpEmail({
+    await mailAuth.api.signUpEmail({
       body: { name, email, password },
       headers: request.headers,
-      returnHeaders: true,
     });
-
-    return NextResponse.json(response, { headers });
-  } catch (error) {
-    if (isAPIError(error)) {
-      return NextResponse.json({ message: error.message }, { status: error.statusCode });
-    }
-
-    return NextResponse.json(
-      { message: "Something went wrong. Please try again." },
-      { status: 500 },
-    );
-  }
+    return accepted;
+  }, 202);
 }

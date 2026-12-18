@@ -133,6 +133,10 @@ export default function LoginPage() {
           </Button>
         </form>
 
+        <Link href="/verify-email" className="text-sm underline">
+          Resend verification email
+        </Link>
+
         <p className="text-center text-sm text-muted-foreground">
           Don&apos;t have an account?{" "}
           <Link href="/register" className="font-medium text-foreground underline">
