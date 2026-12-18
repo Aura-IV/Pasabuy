@@ -12,6 +12,8 @@ import * as profileRoutes from "@/app/api/profile/route";
 import { deliveryAddresses, sessions, userProfiles, users } from "@/db/schema";
 import { testDb, testPool } from "@/db/test";
 import { auth } from "@/lib/auth";
+import { createAuth } from "@/lib/auth-config";
+import { verifyMailbox } from "@/lib/auth-verification";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/db", async () => ({ db: (await import("@/db/test")).testDb }));
@@ -20,13 +22,24 @@ const origin = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
 const fixtureIds: string[] = [];
 
 async function register() {
-  const result = await auth.api.signUpEmail({
-    body: { name: "Profile fixture", email: randomUUID() + "@example.com", password: randomUUID() },
+  const email = randomUUID() + "@example.com";
+  const password = randomUUID();
+  let token = "";
+  const fixtureAuth = createAuth(testDb, async ({ text }) => {
+    token = new URL(text.split(" ").at(-1)!).hash.slice("#token=".length);
+  });
+  const signup = await fixtureAuth.api.signUpEmail({
+    body: { name: "Profile fixture", email, password },
+    headers: new Headers({ origin }),
+  });
+  const userId = signup.user.id;
+  fixtureIds.push(userId);
+  await verifyMailbox(token);
+  const result = await auth.api.signInEmail({
+    body: { email, password },
     headers: new Headers({ origin }),
     returnHeaders: true,
   });
-  const userId = result.response.user.id;
-  fixtureIds.push(userId);
   const cookie = result.headers
     .getSetCookie()
     .map((header) => header.split(";")[0])
@@ -148,6 +161,13 @@ describe("PB-10 with PostgreSQL and Better Auth", () => {
         )
       ).status,
     ).toBe(413);
+  });
+
+  it("denies a pre-existing valid session when the current mailbox is unverified", async () => {
+    const legacy = await register();
+    await testDb.update(users).set({ emailVerified: false }).where(eq(users.id, legacy.userId));
+    expect((await profileRoutes.GET(request(legacy.cookie))).status).toBe(401);
+    expect((await collection.POST(request(legacy.cookie, "POST", input))).status).toBe(401);
   });
 
   it("rejects missing and revoked sessions and suspended or closed profiles", async () => {

@@ -1,41 +1,35 @@
-import { NextResponse } from "next/server";
+import { requireAuthDeployment } from "@/lib/auth-deployment";
 import { isAPIError } from "better-auth/api";
 
 import { auth } from "@/lib/auth";
+import { allowAuthRequest } from "@/lib/auth-throttle";
+import { json, parse, requireOrigin, respond } from "@/lib/profiles/http";
 import { loginSchema } from "@/lib/validations/auth";
 
-export async function POST(request: Request) {
-  try {
-    const body: unknown = await request.json();
-    const result = loginSchema.safeParse(body);
+export function POST(request: Request) {
+  return respond(async () => {
+    requireAuthDeployment();
+    requireOrigin(request);
+    const { email, password } = parse(loginSchema, await json(request));
+    if (!(await allowAuthRequest("login", email))) {
+      return Response.json({ message: "Too many attempts. Try again later." }, { status: 429 });
+    }
 
-    if (!result.success) {
-      return NextResponse.json(
+    try {
+      const { headers } = await auth.api.signInEmail({
+        body: { email, password },
+        headers: request.headers,
+        returnHeaders: true,
+      });
+      return Response.json({ ok: true }, { headers });
+    } catch (error) {
+      if (!isAPIError(error) || ![401, 403].includes(error.statusCode)) throw error;
+      return Response.json(
         {
-          message: "Please check your login details.",
-          errors: result.error.flatten().fieldErrors,
+          message: "Unable to sign in. Check your credentials and verify your email.",
         },
-        { status: 400 },
+        { status: 401 },
       );
     }
-
-    const { email, password } = result.data;
-
-    const { headers, response } = await auth.api.signInEmail({
-      body: { email, password },
-      headers: request.headers,
-      returnHeaders: true,
-    });
-
-    return NextResponse.json(response, { headers });
-  } catch (error) {
-    if (isAPIError(error)) {
-      return NextResponse.json({ message: error.message }, { status: error.statusCode });
-    }
-
-    return NextResponse.json(
-      { message: "Something went wrong. Please try again." },
-      { status: 500 },
-    );
-  }
+  });
 }

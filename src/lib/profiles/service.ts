@@ -3,8 +3,9 @@ import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 
 import { db } from "@/db";
-import { deliveryAddresses as addresses, sessions, userProfiles } from "@/db/schema";
+import { deliveryAddresses as addresses, sessions, userProfiles, users } from "@/db/schema";
 import { auth } from "@/lib/auth";
+import { requireAuthDeployment } from "@/lib/auth-deployment";
 import { AuthorizationError } from "@/lib/authorization/errors";
 import { resourceAllows, type Permission } from "@/lib/authorization/policy";
 import { createSessionChecks, readAuthorization } from "@/lib/authorization/session";
@@ -19,12 +20,19 @@ async function withOwner<T>(
   write: boolean,
   work: (tx: Transaction, ownerId: string) => Promise<T>,
 ) {
+  requireAuthDeployment();
   const verified = await readAuthorization(() =>
     auth.api.getSession({ headers, query: { disableCookieCache: true } }),
   );
   if (!verified) throw new AuthorizationError("unauthenticated");
 
   return db.transaction(async (tx) => {
+    const lookup = tx
+      .select({ emailVerified: users.emailVerified })
+      .from(users)
+      .where(eq(users.id, verified.user.id));
+    const [identity] = await (write ? lookup.for("share") : lookup);
+    if (!identity?.emailVerified) throw new AuthorizationError("unauthenticated");
     let expiresAt: Date | undefined;
     const checks = createSessionChecks(
       async () => {
